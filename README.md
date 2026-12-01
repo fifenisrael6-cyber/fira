@@ -1,45 +1,48 @@
-# FIRA AI
+# FIRA — Tableau de bord réseau local
 
-FIRA is a Flutter Android client with a Python engine designed for local-first AI learning and software assistance.
+FIRA est un petit tableau de bord pédagogique pour consulter **les informations de ton propre appareil et les entrées déjà présentes dans son cache réseau local**.
 
-## Architecture without an AI API key
-- No paid AI provider and no provider API key are required.
-- Python calls an OpenAI-compatible local model server (default: \`http://127.0.0.1:8081/v1\`).
-- Configure \`FIRA_LOCAL_MODEL_URL\` and \`FIRA_LOCAL_MODEL\`. The local model server must be installed and running; FIRA does not download a model automatically.
-- No AI secret is embedded in Dart or the APK.
-- YouTube endpoint: \`POST /v1/learn/youtube\`; it reads available public captions and asks the local model to summarize the lesson, explain commands and design a defensive exercise.
-- Dart client helper: \`lib/services/youtube_learning.dart\`.
+## Important : comment la connexion fonctionne
 
-## Run the Python engine
-\`\`\`bash
-cd engine
-python -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-FIRA_LOCAL_MODEL_URL=http://127.0.0.1:8081/v1 uvicorn app.main:app --host 0.0.0.0 --port 8000
-\`\`\`
-Run a compatible local inference server separately. For a model on another computer on the same trusted Wi-Fi, set its LAN address instead of 127.0.0.1. Android local inference may require a quantized model and substantial RAM/storage.
+GitHub héberge le code, mais une page GitHub Pages ne peut pas accéder librement à ton Wi-Fi. FIRA utilise donc un petit serveur Python lancé **sur l'appareil connecté au Wi-Fi**. Le navigateur ouvre ensuite le tableau de bord sur ce même appareil.
 
-## YouTube learning workflow
-1. Submit a public YouTube URL.
-2. Python validates the YouTube host and fetches available captions/transcript.
-3. The transcript is treated as untrusted material and bounded in size.
-4. The local model returns a summary, explanations, prerequisites, risks and a defensive lab exercise.
-5. Review the exercise before running anything.
+Le serveur écoute uniquement sur `127.0.0.1` : il n'est pas exposé aux autres appareils du réseau.
 
-Videos without accessible captions cannot be transcribed by this endpoint. This does not bypass private videos, paywalls or access controls.
+## Fonctions de cette première version
 
-## Network security learning
-FIRA can teach network concepts and help assess devices you own or are authorized to test. Begin with passive discovery, configuration review and non-destructive checks on a selected lab target. It must not automatically execute arbitrary commands extracted from a video or attack third-party systems. The current engine does not execute shell commands or run penetration tests; \`agent_execution_enabled\` remains false until an isolated, permissioned lab runner is implemented and tested.
+- Afficher le nom de l'appareil et son adresse IP locale quand le système la fournit.
+- Afficher la passerelle par défaut si elle est disponible.
+- Lire les entrées déjà connues dans le cache ARP du système (elles peuvent être incomplètes ou anciennes).
+- Actualiser les informations à la demande.
 
-## Android / Dart
-Configure the FIRA engine URL in app settings. Use HTTPS for remote access. Local-network HTTP may require Android network-security configuration for development. The Dart YouTube service sends the video URL and learning objective to the FIRA engine.
+Cette version **ne scanne pas le réseau**, ne teste pas les ports, ne tente aucune connexion aux autres appareils et ne collecte aucun mot de passe.
 
-## Tests
-\`\`\`bash
-cd engine
-pip install -r requirements.txt
-pip install pytest
-PYTHONPATH=. pytest -q
-\`\`\`
-A successful Git commit does not mean the APK has compiled; verify GitHub Actions for the actual result.
+## Lancer sur Android avec Termux
+
+1. Installer Python dans Termux : `pkg install python`
+2. Télécharger/cloner ce dépôt dans Termux.
+3. Entrer dans le dossier du projet.
+4. Lancer : `python agent/app.py`
+5. Ouvrir dans le navigateur : `http://127.0.0.1:8765`
+
+## Lancer sur ordinateur
+
+Avec Python 3.10 ou plus récent :
+
+```bash
+python agent/app.py
+```
+
+Puis ouvrir `http://127.0.0.1:8765`.
+
+## Structure
+
+- `agent/app.py` : serveur local et lecture d'informations système.
+- `web/index.html` : interface web.
+- `requirements.txt` : aucune dépendance externe pour cette version.
+
+## Limites
+
+Android peut restreindre l'accès à certaines informations réseau. Une table ARP vide ne signifie pas qu'aucun autre appareil n'est connecté. Pour obtenir une liste fiable des appareils, consulte l'interface d'administration de ton routeur ou une fonction officielle de ton fournisseur.
+
+N'utilise FIRA que sur un appareil et un réseau que tu es autorisé à administrer.
