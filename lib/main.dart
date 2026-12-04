@@ -1,3 +1,5 @@
+// ignore_for_file: deprecated_member_use
+
 import 'package:flutter/material.dart';
 
 void main() => runApp(const FiraParkingApp());
@@ -133,7 +135,7 @@ class _ParkingHomeState extends State<ParkingHome> {
                     decoration: const InputDecoration(labelText: 'Immatriculation', prefixIcon: Icon(Icons.pin_outlined))),
                 const SizedBox(height: 12),
                 DropdownButtonFormField<String>(
-                  value: kind,
+                  initialValue: kind,
                   decoration: const InputDecoration(labelText: 'Type de véhicule'),
                   items: ['Voiture', 'SUV', 'Moto', 'Camionnette']
                       .map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
@@ -141,7 +143,7 @@ class _ParkingHomeState extends State<ParkingHome> {
                 ),
                 const SizedBox(height: 12),
                 DropdownButtonFormField<String>(
-                  value: selectedSlot,
+                  initialValue: selectedSlot,
                   decoration: const InputDecoration(labelText: 'Place attribuée'),
                   items: available.map((s) => DropdownMenuItem(value: s.code, child: Text(s.code))).toList(),
                   onChanged: (v) => refresh(() => selectedSlot = v ?? available.first.code),
